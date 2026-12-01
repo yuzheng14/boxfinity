@@ -51,6 +51,8 @@ export const PRINTER_BRANDS: readonly PrinterBrand[] = [
       preset('creality-k2-plus', 'K2 Plus', 350, 350, 350),
       preset('creality-ender-3-v3', 'Ender-3 V3', 220, 220, 250),
       preset('creality-ender-3-v3-plus', 'Ender-3 V3 Plus', 300, 300, 330),
+      preset('creality-sparkx-i7', 'SPARKX i7', 260, 260, 255),
+      preset('creality-sparkx-i8', 'SPARKX i8', 260, 260, 255),
     ],
   },
   {
@@ -60,6 +62,8 @@ export const PRINTER_BRANDS: readonly PrinterBrand[] = [
       preset('flashforge-ad5m', '冒险家 5M', 220, 220, 220),
       preset('flashforge-ad5m-pro', '冒险家 5M Pro', 220, 220, 220),
       preset('flashforge-ad4', '冒险家 4', 220, 200, 250),
+      preset('flashforge-c5', '金刚狼 5', 256, 256, 256),
+      preset('flashforge-c5-pro', '金刚狼 5 Pro', 256, 256, 256),
     ],
   },
   {

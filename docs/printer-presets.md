@@ -1,6 +1,6 @@
 # 打印机预设
 
-数据位于 `src/printers.ts`，单位为 mm，轴序为 X（宽）× Y（深）× Z（高）。原有机型核对日期为 2026-11-11，P3C 核对日期为 2026-11-25。
+数据位于 `src/printers.ts`，单位为 mm，轴序为 X（宽）× Y（深）× Z（高）。初始机型于 2026-11-11 核对，P3C 于 2026-11-25 核对，金刚狼 5 系列和 SPARKX i7 / i8 于 2026-12-01 核对。
 
 只填写官方标称的可打印尺寸；不填写机器外形尺寸或钢板尺寸。额外边距由用户独立设置。尺寸预设不包含支撑或多色擦拭塔占位；整套 3MF 的切片配置映射见下文。
 
@@ -23,8 +23,10 @@
 | 创想三维 K1 Max                      | 300 × 300 × 300                                         | [官方对比](https://www.creality.com/resources/k1c-is-coming-soon)                                                                                                                                                                                                                            |
 | 创想三维 K2 / K2 Pro / K2 Plus       | 260³ / 300³ / 350³                                      | [官方对比](https://store.creality.com/pages/compare)                                                                                                                                                                                                                                         |
 | 创想三维 Ender-3 V3 / V3 Plus        | 220 × 220 × 250 / 300 × 300 × 330                       | [官方参数比较](https://store.creality.com/blogs/all/ender-series-3d-printers-parameter-comparison)                                                                                                                                                                                           |
+| 创想三维 SPARKX i7 / i8              | 260 × 260 × 255                                         | [官方对比](https://store.creality.com/eu/blogs/buying-guides/sparkx-i8-vs-i7)                                                                                                                                                                                                                |
 | 闪铸 AD5X / 冒险家 5M / 5M Pro       | 220 × 220 × 220                                         | [官方对比](https://latin.flashforge.com/pages/compare-products)                                                                                                                                                                                                                              |
 | 闪铸 冒险家 4                        | 220 × 200 × 250                                         | [官方说明书](https://en.fss.flashforge.com/10000/software/635e457a8071d9ccc1c37d1371145d02.pdf)                                                                                                                                                                                              |
+| 闪铸 金刚狼 5 / 5 Pro（C5 / C5 Pro） | 256 × 256 × 256                                         | [官方对比](https://www.flashforge.com/blogs/news/flashforge-creator-5-pro-vs-creator-5)                                                                                                                                                                                                      |
 | 快造 U1                              | 270 × 270 × 270                                         | [官方 FAQ](https://wiki.snapmaker.com/en/FAQ/u1)                                                                                                                                                                                                                                             |
 | 快造 Artisan，右喷嘴 / 双喷嘴        | 400 × 400 × 400 / 350 × 400 × 400                       | [官方打印区域说明](https://wiki.snapmaker.com/en/Snapmaker_Luban/manual/3d_printing_area)                                                                                                                                                                                                    |
 
