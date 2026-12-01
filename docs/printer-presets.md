@@ -1,6 +1,6 @@
 # 打印机预设
 
-数据位于 `src/printers.ts`，单位为 mm，轴序为 X（宽）× Y（深）× Z（高）。初始机型于 2026-11-11 核对，P3C 于 2026-11-25 核对，金刚狼 5 系列和 SPARKX i7 / i8 于 2026-12-01 核对。
+数据位于 `src/printers.ts`，单位为 mm，轴序为 X（宽）× Y（深）× Z（高）。初始机型于 2026-11-11 核对，P3C 于 2026-11-25 核对，C5 / C5 Pro 和 SPARKX i7 / i8 于 2026-12-01 核对。
 
 只填写官方标称的可打印尺寸；不填写机器外形尺寸或钢板尺寸。额外边距由用户独立设置。尺寸预设不包含支撑或多色擦拭塔占位；整套 3MF 的切片配置映射见下文。
 
@@ -26,7 +26,7 @@
 | 创想三维 SPARKX i7 / i8              | 260 × 260 × 255                                         | [官方对比](https://store.creality.com/eu/blogs/buying-guides/sparkx-i8-vs-i7)                                                                                                                                                                                                                |
 | 闪铸 AD5X / 冒险家 5M / 5M Pro       | 220 × 220 × 220                                         | [官方对比](https://latin.flashforge.com/pages/compare-products)                                                                                                                                                                                                                              |
 | 闪铸 冒险家 4                        | 220 × 200 × 250                                         | [官方说明书](https://en.fss.flashforge.com/10000/software/635e457a8071d9ccc1c37d1371145d02.pdf)                                                                                                                                                                                              |
-| 闪铸 金刚狼 5 / 5 Pro（C5 / C5 Pro） | 256 × 256 × 256                                         | [官方对比](https://www.flashforge.com/blogs/news/flashforge-creator-5-pro-vs-creator-5)                                                                                                                                                                                                      |
+| 闪铸 C5 / C5 Pro                     | 256 × 256 × 256                                         | [官方对比](https://www.flashforge.com/blogs/news/flashforge-creator-5-pro-vs-creator-5)                                                                                                                                                                                                      |
 | 快造 U1                              | 270 × 270 × 270                                         | [官方 FAQ](https://wiki.snapmaker.com/en/FAQ/u1)                                                                                                                                                                                                                                             |
 | 快造 Artisan，右喷嘴 / 双喷嘴        | 400 × 400 × 400 / 350 × 400 × 400                       | [官方打印区域说明](https://wiki.snapmaker.com/en/Snapmaker_Luban/manual/3d_printing_area)                                                                                                                                                                                                    |
 
