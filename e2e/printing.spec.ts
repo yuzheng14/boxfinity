@@ -79,7 +79,8 @@ test('the drawer groove switch survives reload and controls real 3MF geometry', 
   const grooves = page.getByRole('switch', { name: '底板减应力槽' });
   await structure.click();
   await expect(grooves).not.toBeChecked();
-  await grooves.check();
+  await grooves.press('Space');
+  await expect(grooves).toBeChecked();
   await expect(page.getByRole('button', { name: '撤销', exact: true })).toBeEnabled();
   await expect
     .poll(() =>
@@ -107,7 +108,8 @@ test('the drawer groove switch survives reload and controls real 3MF geometry', 
   const grooved = await downloadPlate();
   expect(grooved).toContain('name="盒子 1"');
   expect(grooved).toContain('z="0.6"');
-  await grooves.uncheck();
+  await grooves.click();
+  await expect(grooves).not.toBeChecked();
   const flat = await downloadPlate();
   expect(flat).toContain('name="盒子 1"');
   expect(flat).not.toContain('z="0.6"');

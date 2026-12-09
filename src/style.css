@@ -610,14 +610,51 @@ h2 > span {
 .bottom-grooves-option {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 14px;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
   font-size: 11px;
-  cursor: pointer;
+  text-align: left;
 }
-.bottom-grooves-option input {
-  margin: 0;
-  accent-color: var(--accent);
+.bottom-grooves-option .switch-track {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #767775;
+}
+.bottom-grooves-option .switch-track::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+.bottom-grooves-option[aria-checked='true'] .switch-track {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+.bottom-grooves-option + .field-note {
+  margin-top: 4px;
+}
+@media (forced-colors: active) {
+  .bottom-grooves-option .switch-track {
+    border-color: ButtonText;
+  }
+  .bottom-grooves-option .switch-track::before {
+    background: ButtonText;
+  }
 }
 .field-note {
   margin: 11px 0 0;

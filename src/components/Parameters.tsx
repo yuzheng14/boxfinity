@@ -260,15 +260,16 @@ export function Parameters({
             />
           ))}
         </div>
-        <label className="bottom-grooves-option">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={draft.bottomGrooves}
-            onChange={(event) => changeField('bottomGrooves', event.target.checked)}
-          />
+        <button
+          className="bottom-grooves-option"
+          type="button"
+          role="switch"
+          aria-checked={draft.bottomGrooves}
+          onClick={() => changeField('bottomGrooves', !draft.bottomGrooves)}
+        >
           底板减应力槽
-        </label>
+          <span className="switch-track" aria-hidden="true" />
+        </button>
         {draft.bottomGrooves && (
           <p className="field-note">适用于底厚至少 2.8 mm 且有足够开槽空间的盒子。</p>
         )}
