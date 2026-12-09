@@ -16,9 +16,11 @@ export interface Settings {
   jointGap: number;
   radius: number;
   margin: number;
+  bottomGrooves: boolean;
 }
 export type SettingKey = keyof Settings;
-export type SettingsDraft = { [Key in SettingKey]: string };
+export type NumericSettingKey = Exclude<SettingKey, 'bottomGrooves'>;
+export type SettingsDraft = Record<NumericSettingKey, string> & Pick<Settings, 'bottomGrooves'>;
 export interface GridCell {
   col: number;
   row: number;
@@ -95,6 +97,7 @@ export interface DrawerPart extends PartBase {
   type: 'drawer';
   base: number;
   radius: number;
+  bottomGrooves?: boolean;
 }
 export type Part = FramePart | DrawerPart;
 export type DesignedPart = Part & { print: PrintFit };

@@ -1,4 +1,4 @@
-import type { SettingKey } from './types.ts';
+import type { SettingKey, SettingsDraft } from './types.ts';
 import type { EditorAction, EditorNotice } from './editor.ts';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import {
@@ -36,7 +36,7 @@ export function useEditor() {
     }
   }, [editor.document]);
   useEffect(() => () => clearTimeout(pending.current), []);
-  function changeField(name: SettingKey, value: string) {
+  function changeField<Key extends SettingKey>(name: Key, value: SettingsDraft[Key]) {
     const next = { ...draft, [name]: value };
     dispatch({ type: 'edit-field', values: next });
     clearTimeout(pending.current);

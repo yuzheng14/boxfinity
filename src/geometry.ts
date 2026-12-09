@@ -1,4 +1,5 @@
 import type { DrawerPart, FramePart, Part, Vec3, MeshData } from './types.ts';
+import { addBottomGrooves } from './bottom-grooves.ts';
 
 // Meshes share vertices and use outward winding. Dimensions use print coordinates.
 export function drawerMesh(part: DrawerPart, segments = 8): MeshData {
@@ -6,6 +7,7 @@ export function drawerMesh(part: DrawerPart, segments = 8): MeshData {
   const notch = Math.max(0, Math.min(14, w * 0.16, (w - 2 * r) / 2 - 1, h * 0.27));
   const contour = (inset: number, radius: number) => {
     const points: Vec3[] = [];
+    const cornerIndices: number[] = [];
     const corners = [
       [w - inset - radius, d - inset - radius],
       [inset + radius, d - inset - radius],
@@ -13,6 +15,7 @@ export function drawerMesh(part: DrawerPart, segments = 8): MeshData {
       [w - inset - radius, inset + radius],
     ];
     corners.forEach(([cx, cy], corner) => {
+      cornerIndices.push(points.length + Math.floor(segments / 2));
       for (let i = 0; i <= segments; i++) {
         const angle = ((corner * 90 + (i * 90) / segments) * Math.PI) / 180;
         points.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle), h]);
@@ -26,27 +29,31 @@ export function drawerMesh(part: DrawerPart, segments = 8): MeshData {
         }
       }
     });
-    return points;
+    return { points, cornerIndices };
   };
-  const outer = contour(0, r),
-    inner = contour(t, r - t),
-    n = outer.length;
+  const { points: outer, cornerIndices: outerCorners } = contour(0, r);
+  const { points: inner } = contour(t, r - t);
+  const n = outer.length;
   const vertices: Vec3[] = [
     ...outer.map(([x, y]): Vec3 => [x, y, 0]),
     ...outer,
     ...inner,
     ...inner.map(([x, y]): Vec3 => [x, y, b]),
-    [w / 2, d / 2, 0],
-    [w / 2, d / 2, b],
   ];
   const triangles: MeshData['triangles'] = [];
+  const bottomCenter = vertices.length;
+  const grooved =
+    part.bottomGrooves && addBottomGrooves({ vertices, triangles }, part, outerCorners, n);
+  if (!grooved) vertices.push([w / 2, d / 2, 0]);
+  const innerCenter = vertices.push([w / 2, d / 2, b]) - 1;
   const quad = (a: number, b: number, c: number, d: number) => triangles.push([a, b, c], [a, c, d]);
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
     quad(i, j, j + n, i + n);
     quad(i + n, j + n, j + 2 * n, i + 2 * n);
     quad(i + 2 * n, j + 2 * n, j + 3 * n, i + 3 * n);
-    triangles.push([4 * n, j, i], [4 * n + 1, i + 3 * n, j + 3 * n]);
+    if (!grooved) triangles.push([bottomCenter, j, i]);
+    triangles.push([innerCenter, i + 3 * n, j + 3 * n]);
   }
   return { vertices, triangles };
 }

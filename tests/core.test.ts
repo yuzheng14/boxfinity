@@ -180,6 +180,74 @@ test('drawer and sleeve meshes are closed manifolds with correct print bounds', 
     }
   }
 });
+test('grooved near-full-bed drawer keeps a flat rim and a closed, non-through bottom', () => {
+  const cfg = { width: 585, height: 330, depth: 325, bedWidth: 330, bedDepth: 320, bedHeight: 325 };
+  const layout = [{ id: 1, col: 0, row: 0, cols: 5, rows: 1 }];
+  const plain = design(cfg, layout),
+    grooved = design({ ...cfg, bottomGrooves: true }, layout);
+  const box = grooved.boxes[0],
+    drawer = box.drawer;
+  const mesh = partMesh(drawer),
+    flat = partMesh(plain.boxes[0].drawer);
+  assert.equal(plain.cfg.bottomGrooves, false);
+  assert.ok(grooved.printable);
+  assert.deepEqual(drawer.print, plain.boxes[0].drawer.print);
+  assert.deepEqual(partMesh(box.frame), partMesh(plain.boxes[0].frame));
+  assertManifold(mesh);
+  for (const axis of [0, 1, 2] as const) {
+    near(
+      Math.min(...mesh.vertices.map((p) => p[axis])),
+      Math.min(...flat.vertices.map((p) => p[axis])),
+    );
+    near(
+      Math.max(...mesh.vertices.map((p) => p[axis])),
+      Math.max(...flat.vertices.map((p) => p[axis])),
+    );
+  }
+  const recessed = mesh.vertices.filter(([, , z]) => z > 0 && z < drawer.base);
+  assert.ok(recessed.length > 0, 'recessed first layers');
+  for (const [x, y, z] of recessed) {
+    assert.ok(x > drawer.wall && x < drawer.width - drawer.wall);
+    assert.ok(y > drawer.wall && y < drawer.depth - drawer.wall);
+    assert.ok(drawer.base - z >= 2.2);
+  }
+  assert.deepEqual(
+    mesh.vertices.filter(([, , z]) => z >= drawer.base),
+    flat.vertices.filter(([, , z]) => z >= drawer.base),
+  );
+  for (const indices of mesh.triangles) {
+    const [a, b, c] = indices.map((index) => mesh.vertices[index]);
+    if (Math.max(a[2], b[2], c[2]) >= drawer.base) continue;
+    const ux = b[0] - a[0],
+      uy = b[1] - a[1],
+      uz = b[2] - a[2];
+    const vx = c[0] - a[0],
+      vy = c[1] - a[1],
+      vz = c[2] - a[2];
+    const projectedArea = uy * vx - ux * vy;
+    assert.ok(projectedArea > 0, 'the underside has no folds or reversed faces');
+    assert.ok(
+      Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz) <= projectedArea + 1e-8,
+      'the underside closes without slopes shallower than 45 degrees',
+    );
+  }
+  assert.ok(grooved.materialGrams < plain.materialGrams);
+});
+
+test('a shallow or short drawer retains its original flat underside', () => {
+  const layout = [{ id: 1, col: 0, row: 0, cols: 1, rows: 1 }];
+  for (const cfg of [{ base: 2.7 }, { depth: 70 }]) {
+    const mesh = partMesh(design(cfg, layout).boxes[0].drawer);
+    const enabled = design({ ...cfg, bottomGrooves: true }, layout);
+    assert.deepEqual(partMesh(enabled.boxes[0].drawer), mesh);
+  }
+  const longNarrow = design({ bottomGrooves: true }, layout).boxes[0].drawer;
+  const mesh = partMesh(longNarrow);
+  assertManifold(mesh);
+  assert.ok(mesh.vertices.some(([, , z]) => z === 0.6));
+  assert.throws(() => settings({ bottomGrooves: 'false' }), /底板减应力槽/);
+});
+
 test('drawer has a physical U-shaped finger recess in the front wall', () => {
   const part = sample().boxes[0].drawer,
     mesh = partMesh(part);

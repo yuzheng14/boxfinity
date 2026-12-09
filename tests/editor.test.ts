@@ -204,11 +204,13 @@ test('choosing a printer repairs invalid printer inputs without committing unrel
 });
 
 test('old drafts keep their exact dimensions and stale preset metadata never overrides them', () => {
+  const { bottomGrooves, ...legacyDefaults } = DEFAULTS;
+  assert.equal(bottomGrooves, false);
   const old = {
     app: 'boxfinity',
     version: 2,
     settings: {
-      ...DEFAULTS,
+      ...legacyDefaults,
       wall: 1.6,
       base: 1.6,
       frameWall: 2.4,
@@ -220,7 +222,7 @@ test('old drafts keep their exact dimensions and stale preset metadata never ove
   };
   for (const printerPresetId of [undefined, 'unknown', 'bambu-h2c-right', { id: 'snapmaker-u1' }]) {
     const restored = readSavedDocument({ ...old, printerPresetId });
-    assert.deepEqual(restored.settings, old.settings);
+    assert.deepEqual(restored.settings, { ...old.settings, bottomGrooves: false });
     assert.equal(restored.printerPresetId, undefined);
   }
   assert.equal(new Set(PRINTER_PRESETS.map((preset) => preset.id)).size, PRINTER_PRESETS.length);

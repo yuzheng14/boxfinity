@@ -607,6 +607,18 @@ h2 > span {
   margin-top: 19px;
   gap: 15px 12px;
 }
+.bottom-grooves-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.bottom-grooves-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
 .field-note {
   margin: 11px 0 0;
   color: #a5a6a4;

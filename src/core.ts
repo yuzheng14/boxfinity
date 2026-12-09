@@ -1,6 +1,7 @@
 import type {
   Settings,
   SettingKey,
+  NumericSettingKey,
   Grid,
   Placement,
   CabinetBox,
@@ -43,6 +44,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze({
   jointGap: 0.4,
   radius: 4,
   margin: 0,
+  bottomGrooves: false,
 });
 export class DesignError extends Error {
   field?: SettingKey;
@@ -54,7 +56,7 @@ export class DesignError extends Error {
 }
 export const display = (n: number, digits = 1) => Number(n.toFixed(digits)).toString();
 const floor = (n: number) => Math.floor((n + 1e-9) * 1e5) / 1e5;
-const limits: Record<SettingKey, [number, number, string]> = {
+const limits: Record<NumericSettingKey, [number, number, string]> = {
   width: [80, 3000, '柜内宽度'],
   height: [80, 3000, '柜内高度'],
   depth: [40, 1000, '柜内深度'],
@@ -77,12 +79,17 @@ export function settings(input: unknown = {}): Settings {
     throw new DesignError('方案参数必须为对象');
   const source = input as Record<string, unknown>,
     cfg = { ...DEFAULTS };
-  for (const key of Object.keys(DEFAULTS) as SettingKey[]) {
+  for (const key of Object.keys(limits) as NumericSettingKey[]) {
     const value = Object.hasOwn(source, key) ? source[key] : DEFAULTS[key];
     const [min, max, label] = limits[key];
     if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max)
       throw new DesignError(`${label}需在 ${min}–${max} 之间`, key);
     cfg[key] = value;
+  }
+  if (Object.hasOwn(source, 'bottomGrooves')) {
+    if (typeof source.bottomGrooves !== 'boolean')
+      throw new DesignError('底板减应力槽需为布尔值', 'bottomGrooves');
+    cfg.bottomGrooves = source.bottomGrooves;
   }
   if (!Number.isInteger(cfg.cols) || !Number.isInteger(cfg.rows))
     throw new DesignError('网格行列数必须为整数', 'cols');
@@ -130,6 +137,7 @@ export function makeBox(rect: Placement, cfg: Settings, grid = measureGrid(cfg))
     height,
     wall: cfg.wall,
     base: cfg.base,
+    bottomGrooves: cfg.bottomGrooves,
     radius: Math.min(cfg.radius, Math.min(width, grid.depth - cfg.fit) / 2 - 0.1),
   };
   const x = cfg.edge + rect.col * grid.unitWidth + cfg.jointGap / 2;
