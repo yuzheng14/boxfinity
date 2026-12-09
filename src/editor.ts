@@ -47,10 +47,12 @@ export function errorDetails(error: unknown): EditorError {
 }
 
 export const STORAGE_KEY = 'boxfinity.cabinet.v2';
-export const settingsDraft = (cfg: Settings): SettingsDraft =>
-  Object.fromEntries(
-    Object.entries(cfg).map(([key, value]) => [key, String(value)]),
-  ) as SettingsDraft;
+export const settingsDraft = ({ bottomGrooves, ...dimensions }: Settings): SettingsDraft => ({
+  ...(Object.fromEntries(
+    Object.entries(dimensions).map(([key, value]) => [key, String(value)]),
+  ) as Omit<SettingsDraft, 'bottomGrooves'>),
+  bottomGrooves,
+});
 export function documentFromResult(
   result: DesignResult,
   printerPresetId?: unknown,
@@ -89,14 +91,13 @@ export function serializeDocument(document: DesignDocument) {
   return JSON.stringify({ app: 'boxfinity', version: 2, ...document }, null, 2);
 }
 export function applyDraft(document: DesignDocument, values: SettingsDraft) {
-  const cfg = settings(
-    Object.fromEntries(
-      (Object.keys(DEFAULTS) as SettingKey[]).map((key) => [
-        key,
-        values[key] === '' ? NaN : Number(values[key]),
-      ]),
+  const { bottomGrooves, ...dimensions } = values;
+  const cfg = settings({
+    ...Object.fromEntries(
+      Object.entries(dimensions).map(([key, value]) => [key, value === '' ? NaN : Number(value)]),
     ),
-  );
+    bottomGrooves,
+  });
   const changedGrid = cfg.cols !== document.settings.cols || cfg.rows !== document.settings.rows;
   return design(cfg, changedGrid ? [] : document.placements);
 }

@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import type { SettingKey } from '../types.ts';
+import type { NumericSettingKey } from '../types.ts';
 import type { EditorError } from '../editor.ts';
 import type { EditorControls } from '../use-editor.ts';
 import { useMemo } from 'react';
@@ -11,7 +11,7 @@ import { StructureHelp } from './StructureHelp.tsx';
 import type { StructureKey } from './StructureHelp.tsx';
 import { Icon } from './Icons.tsx';
 
-type Field<Key extends SettingKey = SettingKey> = readonly [
+type Field<Key extends NumericSettingKey = NumericSettingKey> = readonly [
   Key,
   string,
   string | null,
@@ -260,6 +260,18 @@ export function Parameters({
             />
           ))}
         </div>
+        <label className="bottom-grooves-option">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={draft.bottomGrooves}
+            onChange={(event) => changeField('bottomGrooves', event.target.checked)}
+          />
+          底板减应力槽
+        </label>
+        {draft.bottomGrooves && (
+          <p className="field-note">适用于底厚至少 2.8 mm 且有足够开槽空间的盒子。</p>
+        )}
       </details>
       <button className="sr-only" type="submit">
         更新参数

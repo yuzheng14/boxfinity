@@ -70,6 +70,49 @@ test('warning-only layouts download real plate 3MF and a complete printable kit'
   expect(new TextDecoder().decode(entry(files, 'README.txt'))).toContain('检查支撑');
 });
 
+test('the drawer groove switch survives reload and controls real 3MF geometry', async ({
+  app: page,
+}) => {
+  await largeCabinet(page, '325');
+  await dragRectangle(page, [1, 1], [5, 1]);
+  const structure = page.locator('.structure-settings > summary');
+  const grooves = page.getByRole('switch', { name: '底板减应力槽' });
+  await structure.click();
+  await expect(grooves).not.toBeChecked();
+  await grooves.check();
+  await expect(page.getByRole('button', { name: '撤销', exact: true })).toBeEnabled();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('boxfinity.cabinet.v2') ?? '{}').settings?.bottomGrooves,
+      ),
+    )
+    .toBe(true);
+  await page.getByRole('button', { name: '撤销', exact: true }).click();
+  await expect(grooves).not.toBeChecked();
+  await page.getByRole('button', { name: '重做', exact: true }).click();
+  await expect(grooves).toBeChecked();
+  await page.reload();
+  await structure.click();
+  await expect(grooves).toBeChecked();
+  await expect(page.locator('#box-count')).toHaveText('1');
+  await page.getByRole('button', { name: '打印盘', exact: true }).click();
+  const downloadPlate = async () => {
+    const pending = page.waitForEvent('download');
+    await page.getByRole('button', { name: '下载此盘 3MF', exact: true }).click();
+    const files = readZip(await downloadBytes(await pending));
+    return new TextDecoder().decode(entry(files, '3D/3dmodel.model'));
+  };
+  const grooved = await downloadPlate();
+  expect(grooved).toContain('name="盒子 1"');
+  expect(grooved).toContain('z="0.6"');
+  await grooves.uncheck();
+  const flat = await downloadPlate();
+  expect(flat).toContain('name="盒子 1"');
+  expect(flat).not.toContain('z="0.6"');
+});
+
 test('truly oversized parts block export and become recoverable when dimensions fit', async ({
   app: page,
 }) => {
