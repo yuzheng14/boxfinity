@@ -171,7 +171,9 @@ export function project3MF(result: DesignResult, printerPresetId?: string) {
           print_settings_id: preset.process,
           layer_height: '0.2',
           filament_settings_id: [preset.filament],
-          nozzle_diameter: Array.from({ length: preset.nozzleCount }, () => '0.4'),
+          // Studio validates the raw project before inheriting the machine preset.
+          nozzle_diameter: preset.extruderTypes.map(() => '0.4'),
+          extruder_type: preset.extruderTypes,
           // Inherit installed system profiles, including their machine/filament G-code.
           // Only the user's XYZ overrides the printer; missing fields must not use generic defaults.
           inherits_group: [preset.process, preset.filament, preset.printer],
