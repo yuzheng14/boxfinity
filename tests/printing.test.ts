@@ -361,17 +361,32 @@ test('multi-plate 3MF assigns each mesh once and preserves every local print tra
     assert.equal(project.printable_height, '325');
     assert.equal(project.printer_settings_id, 'Bambu Lab X1 Carbon 0.4 nozzle');
     assert.deepEqual(project.nozzle_diameter, ['0.4']);
+    assert.deepEqual(project.extruder_type, ['Direct Drive']);
     assert.ok(!('machine_start_gcode' in project));
   }
 });
 
 test('selected machines inherit their own system profiles, including models with identical XYZ', () => {
-  for (const [id, machine, process, filament, nozzles] of [
-    ['bambu-a1', 'A1', 'A1', 'Generic PETG @BBL A1', 1],
-    ['bambu-p1s', 'P1S', 'X1C', 'Generic PETG', 1],
-    ['bambu-p3c', 'P3C', 'P3C', 'Generic PETG @BBL P3C', 1],
-    ['bambu-h3c', 'H3C', 'H3C', 'Generic PETG @BBL H3C', 1],
-    ['bambu-h2c-right', 'H2C', 'H2C', 'Generic PETG @BBL H2C 0.4 nozzle', 2],
+  for (const [id, machine, process, filament, extruderTypes] of [
+    ['bambu-a1', 'A1', 'A1', 'Generic PETG @BBL A1', ['Direct Drive']],
+    ['bambu-p1s', 'P1S', 'X1C', 'Generic PETG', ['Direct Drive']],
+    ['bambu-p3c', 'P3C', 'P3C', 'Generic PETG @BBL P3C', ['Direct Drive']],
+    ['bambu-h3c', 'H3C', 'H3C', 'Generic PETG @BBL H3C', ['Direct Drive']],
+    [
+      'bambu-h2c-right',
+      'H2C',
+      'H2C',
+      'Generic PETG @BBL H2C 0.4 nozzle',
+      ['Direct Drive', 'Direct Drive'],
+    ],
+    ['bambu-h2d-single', 'H2D', 'H2D', 'Generic PETG @BBL H2D', ['Direct Drive', 'Direct Drive']],
+    [
+      'bambu-x2d-auxiliary',
+      'X2D',
+      'X2D',
+      'Generic PETG @BBL X2D 0.4 nozzle',
+      ['Direct Drive', 'Bowden'],
+    ],
   ] as const) {
     const preset = printerPreset(id);
     assert.ok(preset);
@@ -383,8 +398,9 @@ test('selected machines inherit their own system profiles, including models with
     assert.deepEqual(project.filament_settings_id, [filament]);
     assert.deepEqual(
       project.nozzle_diameter,
-      Array.from({ length: nozzles }, () => '0.4'),
+      extruderTypes.map(() => '0.4'),
     );
+    assert.deepEqual(project.extruder_type, extruderTypes);
     assert.deepEqual(project.inherits_group, [
       project.print_settings_id,
       filament,
